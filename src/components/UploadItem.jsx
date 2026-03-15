@@ -9,45 +9,55 @@ export default function UploadItem() {
 	const [age, setAge] = useState("");
 	const [image, setImage] = useState(null);
 
-	return (
-		<form
-			onSubmit={handleUpload}
-			className="bg-white p-6 rounded-lg shadow mb-6">
-			<h2 className="text-xl font-bold mb-4">Sell Furniture</h2>
+	const uploadItem = async (e) => {
+		e.preventDefault();
 
+		const imageRef = ref(storage, "items/" + image.name);
+
+		await uploadBytes(imageRef, image);
+
+		const url = await getDownloadURL(imageRef);
+
+		await addDoc(collection(db, "items"), {
+			title,
+			price,
+			age,
+			image: url,
+			seller: user.email,
+			createdAt: Date.now(),
+		});
+
+		setTitle("");
+		setPrice("");
+		setAge("");
+	};
+
+	return (
+		<form onSubmit={uploadItem} className="bg-white p-4 shadow mb-6">
 			<input
-				type="text"
-				placeholder="Item name"
-				className="border p-2 w-full mb-3"
+				placeholder="Item Name"
+				className="border p-2 w-full mb-2"
 				value={title}
 				onChange={(e) => setTitle(e.target.value)}
 			/>
 
 			<input
-				type="number"
 				placeholder="Price"
-				className="border p-2 w-full mb-3"
+				className="border p-2 w-full mb-2"
 				value={price}
 				onChange={(e) => setPrice(e.target.value)}
 			/>
 
 			<input
-				type="text"
-				placeholder="Item age"
-				className="border p-2 w-full mb-3"
+				placeholder="Age"
+				className="border p-2 w-full mb-2"
 				value={age}
 				onChange={(e) => setAge(e.target.value)}
 			/>
 
-			<input
-				type="file"
-				className="mb-4"
-				onChange={(e) => setImage(e.target.files[0])}
-			/>
+			<input type="file" onChange={(e) => setImage(e.target.files[0])} />
 
-			<button className="bg-blue-600 text-white px-4 py-2 rounded">
-				Upload Item
-			</button>
+			<button className="bg-blue-600 text-white px-4 py-2 mt-3">Upload</button>
 		</form>
 	);
 }
